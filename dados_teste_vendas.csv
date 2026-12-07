@@ -1,0 +1,13 @@
+codigo_pedido;data_venda;produto;categoria;quantidade;valor_unitario
+PED-001;2026-11-20;Café Expresso;Bebidas;3;8,50
+PED-002;2026-11-20;Pão de Queijo;Salgados;5;6,00
+PED-003;2026-11-21;Cappuccino;Bebidas;2;14,00
+PED-004;2026-11-21;Bolo de Cenoura;Doces;2;12,50
+PED-005;22/11/2026;Suco Natural;Bebidas;4;11,00
+PED-006;2026-11-22;Croissant;Salgados;3;13,00
+PED-007;2026-11-23;Espresso Tônica;Bebidas;2;16,00
+PED-008;2026-11-23;Brownie;Doces;4;10,50
+PED-009;31/02/2026;Torta de Limão;Doces;1;15,00
+PED-010;2026-11-24;Sanduíche Natural;Salgados;2;-18,00
+PED-011;2026-11-24;;Bebidas;1;9,00
+PED-001;2026-11-25;Café Expresso;Bebidas;1;8,50

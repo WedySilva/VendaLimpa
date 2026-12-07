@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="card border-0 shadow-sm mb-4">
+  <div class="card-header bg-white fw-semibold">Histórico de Lotes Processados</div>
+  <div class="table-responsive">
+    <table class="table table-sm table-hover mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Lote</th>
+          <th>Origem</th>
+          <th>Arquivo</th>
+          <th class="text-end">Lidas</th>
+          <th class="text-end">Aceitas</th>
+          <th class="text-end">Rejeitadas</th>
+          <th>Data/Hora</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for l in lotes %}
+        <tr>
+          <td>#{{ l.id }}</td>
+          <td><span class="badge text-bg-dark">{{ l.origem }}</span></td>
+          <td>{{ l.nome_arquivo }}</td>
+          <td class="text-end">{{ l.total_linhas }}</td>
+          <td class="text-end text-success fw-semibold">{{ l.linhas_aceitas }}</td>
+          <td class="text-end text-danger fw-semibold">{{ l.linhas_rejeitadas }}</td>
+          <td>{{ l.criado_em.strftime('%d/%m/%Y %H:%M') }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" class="text-center text-muted py-3">Nenhum lote processado ainda.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+  <div class="card-header bg-white fw-semibold text-danger">
+    Registros Barrados em Quarentena (Auditoria de Falhas)
+  </div>
+  <div class="table-responsive">
+    <table class="table table-sm table-hover mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Lote</th>
+          <th>Linha</th>
+          <th>Pedido</th>
+          <th>Motivo da Rejeição</th>
+          <th>Conteúdo Bruto</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in rejeitadas %}
+        <tr>
+          <td>#{{ r.lote_id }}</td>
+          <td>{{ r.numero_linha }}</td>
+          <td><code>{{ r.codigo_pedido_bruto or '-' }}</code></td>
+          <td><span class="badge text-bg-danger">{{ r.motivo_erro }}</span></td>
+          <td><small class="text-muted">{{ r.conteudo_bruto }}</small></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5" class="text-center text-muted py-3">Nenhum erro registrado até o momento.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% endblock %}

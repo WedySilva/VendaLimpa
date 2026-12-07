@@ -1,0 +1,208 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="row g-3 mb-4">
+  <div class="col-md-3">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-body">
+        <span class="text-muted small text-uppercase">Faturamento Válido</span>
+        <h3 class="fw-bold text-success mt-1">{{ kpis.faturamento_total | brl }}</h3>
+        <small class="text-muted">{{ kpis.itens_vendidos }} unidade(s) vendida(s)</small>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-body">
+        <span class="text-muted small text-uppercase">Pedidos Aceitos</span>
+        <h3 class="fw-bold text-primary mt-1">{{ kpis.total_pedidos }}</h3>
+        <small class="text-muted">Sem duplicidades na base</small>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-body">
+        <span class="text-muted small text-uppercase">Ticket Médio</span>
+        <h3 class="fw-bold text-dark mt-1">{{ kpis.ticket_medio | brl }}</h3>
+        <small class="text-muted">Calculado via SQL (AVG)</small>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-body">
+        <span class="text-muted small text-uppercase">Qualidade dos Dados</span>
+        <h3 class="fw-bold text-info mt-1">{{ kpis.taxa_qualidade }}%</h3>
+        <small class="text-danger">{{ kpis.linhas_rejeitadas }} linha(s) em quarentena</small>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-lg-5">
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-header bg-white fw-semibold">Importar Planilha de Vendas (.csv)</div>
+      <div class="card-body">
+        <form action="{{ url_for('main.upload_csv') }}" method="post" enctype="multipart/form-data">
+          <div class="mb-3">
+            <input class="form-control" type="file" name="arquivo_csv" accept=".csv" required>
+            <div class="form-text">
+              Colunas: <code>codigo_pedido, data_venda, produto, categoria, quantidade, valor_unitario</code>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary w-100">Executar Quality Gate e Salvar</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white fw-semibold">Lançamento Manual (Teste Rápido)</div>
+      <div class="card-body">
+        <form action="{{ url_for('main.cadastro_manual') }}" method="post" class="row g-2">
+          <div class="col-6">
+            <input class="form-control form-control-sm" name="codigo_pedido" placeholder="Código (ex: PED-100)">
+          </div>
+          <div class="col-6">
+            <input class="form-control form-control-sm" name="data_venda" placeholder="Data (AAAA-MM-DD)">
+          </div>
+          <div class="col-6">
+            <input class="form-control form-control-sm" name="produto" placeholder="Produto">
+          </div>
+          <div class="col-6">
+            <input class="form-control form-control-sm" name="categoria" placeholder="Categoria">
+          </div>
+          <div class="col-6">
+            <input class="form-control form-control-sm" name="quantidade" placeholder="Qtd (ex: 2)">
+          </div>
+          <div class="col-6">
+            <input class="form-control form-control-sm" name="valor_unitario" placeholder="Preço (ex: 18,50)">
+          </div>
+          <div class="col-12 mt-2">
+            <button type="submit" class="btn btn-outline-primary btn-sm w-100">Validar e Registrar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-header bg-white fw-semibold">Faturamento por Categoria (SQL GROUP BY)</div>
+      <div class="card-body">
+        <canvas id="graficoCategorias" height="120"></canvas>
+      </div>
+    </div>
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white fw-semibold">Evolução Diária de Receita</div>
+      <div class="card-body">
+        <canvas id="graficoEvolucao" height="120"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white fw-semibold">Top 5 Produtos por Receita</div>
+      <div class="table-responsive">
+        <table class="table table-sm table-hover mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Produto</th>
+              <th>Categoria</th>
+              <th class="text-end">Qtd</th>
+              <th class="text-end">Receita</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for p in top_produtos %}
+            <tr>
+              <td>{{ p.produto }}</td>
+              <td><span class="badge text-bg-secondary">{{ p.categoria }}</span></td>
+              <td class="text-end">{{ p.unidades }}</td>
+              <td class="text-end fw-semibold">{{ p.receita | brl }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="4" class="text-center text-muted py-3">Nenhuma venda registrada ainda.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white fw-semibold">Últimas Vendas Validadas</div>
+      <div class="table-responsive">
+        <table class="table table-sm table-hover mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Pedido</th>
+              <th>Data</th>
+              <th>Produto</th>
+              <th class="text-end">Qtd</th>
+              <th class="text-end">Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for v in ultimas_vendas %}
+            <tr>
+              <td><code>{{ v.codigo_pedido }}</code></td>
+              <td>{{ v.data_venda.strftime('%d/%m/%Y') }}</td>
+              <td>{{ v.produto }}</td>
+              <td class="text-end">{{ v.quantidade }}</td>
+              <td class="text-end fw-semibold">{{ v.valor_total | brl }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="5" class="text-center text-muted py-3">Envie o CSV de teste para popular o painel.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  fetch('/api/v1/metricas')
+    .then(response => response.json())
+    .then(dados => {
+      const dadosCategorias = dados.por_categoria || [];
+      const dadosEvolucao = dados.evolucao_diaria || [];
+
+      new Chart(document.getElementById('graficoCategorias'), {
+        type: 'bar',
+        data: {
+          labels: dadosCategorias.map(item => item.categoria),
+          datasets: [{
+            label: 'Receita (R$)',
+            data: dadosCategorias.map(item => item.receita),
+            backgroundColor: '#0d6efd'
+          }]
+        },
+        options: { responsive: true, plugins: { legend: { display: false } } }
+      });
+
+      new Chart(document.getElementById('graficoEvolucao'), {
+        type: 'line',
+        data: {
+          labels: dadosEvolucao.map(item => item.data),
+          datasets: [{
+            label: 'Faturamento Diário (R$)',
+            data: dadosEvolucao.map(item => item.receita),
+            borderColor: '#198754',
+            tension: 0.2,
+            fill: false
+          }]
+        },
+        options: { responsive: true }
+      });
+    })
+    .catch(erro => console.error('Erro ao carregar gráficos:', erro));
+</script>
+
+{% endblock %}
